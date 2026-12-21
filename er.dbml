@@ -1,0 +1,45 @@
+Table airports {
+  airport_id int [pk, increment]
+  airport_name varchar(100) [not null]
+  airport_code char(3) [not null, unique]
+  city varchar(100) [not null]
+}
+
+Table flights {
+  flight_id int [pk, increment]
+  dep_airport_id int [not null]
+  arr_airport_id int [not null]
+  dep_time datetime [not null]
+  arr_time datetime [not null]
+  capacity int [not null]
+
+  Note: 'CHECK: arr_time > dep_time, dep_airport_id <> arr_airport_id, capacity > 0'
+}
+
+Table passengers {
+  passenger_id int [pk, increment]
+  name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  phone varchar(15) [not null]
+}
+
+Table bookings {
+  booking_id int [pk, increment]
+  passenger_id int [not null]
+  flight_id int [not null]
+  booking_status varchar(20) [not null, note: 'CANCELLED, PENDING, CONFIRMED']
+  booking_time datetime [not null, default: `CURRENT_TIMESTAMP`]
+  active_passenger_id int [note: 'Generated: passenger_id if not CANCELLED, else NULL']
+
+  indexes {
+    (active_passenger_id, flight_id) [unique]
+  }
+}
+
+Ref: flights.dep_airport_id > airports.airport_id
+Ref: flights.arr_airport_id > airports.airport_id
+Ref: bookings.passenger_id > passengers.passenger_id
+Ref: bookings.flight_id > flights.flight_id
+
+
+Ref: "airports"."airport_name" ?> "airports"."airport_id"
